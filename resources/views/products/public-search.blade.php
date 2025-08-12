@@ -12,7 +12,11 @@
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="antialiased bg-gray-100 dark:bg-gray-900">
+<body class="antialiased"
+    @if(isset($bgImage) && $bgImage)
+    style="background: url('{{ asset('storage/' . $bgImage->image_path) }}') no-repeat center center fixed; background-size: cover;"
+    @endif>
+
     <!-- Navbar público -->
     <x-navbar />
     
@@ -31,7 +35,7 @@
                     @if($query)
                         Encontramos {{ $products->total() }} producto(s) que coinciden con tu búsqueda.
                     @else
-                        Explora nuestro catálogo de productos disponibles.
+                        Explora nuestro catálogo de productos disponibles. Todos los productos están disponibles para compra.
                     @endif
                 </p>
             </div>

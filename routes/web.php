@@ -30,17 +30,26 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Ruta de búsqueda pública
+// Rutas públicas (sin autenticación)
 Route::get('/products/search', [ProductController::class, 'search'])->name('products.search');
+Route::get('/catalog', [ProductController::class, 'search'])->name('catalog'); // Alias para el catálogo
 
+// Rutas para usuarios autenticados (User y Admin)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    
+    // Rutas para usuarios normales (User)
+    Route::middleware('role:User')->group(function () {
+        // Aquí irán las rutas para crear órdenes, ver productos, etc.
+        // Por ahora están vacías, se implementarán después
+    });
 });
 
-Route::middleware(['auth'])->group(function () {
-    // DecorationImage routes
+// Rutas solo para administradores (Admin)
+Route::middleware(['auth', 'role:Admin'])->group(function () {
+    // DecorationImage routes - Solo Admin
     Route::get('/decoration-images', [DecorationImageController::class, 'index'])->name('decoration.index');
     Route::get('/decoration-images/create', [DecorationImageController::class, 'create'])->name('decoration.create');
     Route::post('/decoration-images', [DecorationImageController::class, 'store'])->name('decoration.store');
@@ -49,7 +58,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/decoration/{image}/toggle-carousel', [DecorationImageController::class, 'toggleCarousel'])->name('decoration.toggleCarousel');
     Route::patch('/decoration/{image}/set-position', [DecorationImageController::class, 'setPosition'])->name('decoration.setPosition');
 
-    // Product routes (protected)
+    // Product CRUD routes - Solo Admin
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');

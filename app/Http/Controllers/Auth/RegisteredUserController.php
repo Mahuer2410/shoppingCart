@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 
 class RegisteredUserController extends Controller
 {
@@ -41,6 +42,12 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        // Asignar automáticamente el rol "User" al nuevo usuario
+        $userRole = Role::where('name', 'User')->first();
+        if ($userRole) {
+            $user->assignRole($userRole);
+        }
 
         event(new Registered($user));
 
